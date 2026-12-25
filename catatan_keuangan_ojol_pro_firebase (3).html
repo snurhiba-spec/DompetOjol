@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>DompetOjol — Catatan Keuangan Gilang</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {50:'#fff7ed',100:'#ffedd5',200:'#fed7aa',300:'#fdba74',400:'#fb923c',500:'#f97316',600:'#ea580c',700:'#c2410c',800:'#9a3412',900:'#7c2d12'},
+                        sage: {
+                            50: '#fff8f1',
+                            100: '#ffedd9',
+                            200: '#fdd9b0',
+                            300: '#f9b97a',
+                            400: '#e8924a',
+                            500: '#b8631f',
+                            600: '#8f4a17',
+                            700: '#743a12',
+                            800: '#5c2e10',
+                            900: '#43220d',
+                        },
+                        cream: {
+                            50: '#fffdf8',
+                            100: '#fff6e5',
+                            200: '#ffeac2',
+                        },
+                        forest: {
+                            950: '#1c120c',
+                            900: '#271a11',
+                            800: '#342216',
+                            700: '#452d1c',
+                        }
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(234, 88, 12, 0.08)',
+                        'soft': '0 4px 20px -2px rgba(194, 65, 12, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js for interactive 7-day chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #fff8f1;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(251, 146, 60, 0.28) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(253, 230, 138, 0.65) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(249, 115, 22, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #43220d;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        html.dark body {
+            background-color: #1c120c;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(124, 45, 18, 0.35) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(249, 115, 22, 0.08) 0px, transparent 50%);
+            color: #fbeee4;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 32px 0 rgba(234, 88, 12, 0.06);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        html.dark .glass-card {
+            background: rgba(39, 26, 17, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.32);
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(253, 217, 176, 0.6);
+        }
+
+        html.dark .glass-nav {
+            background: rgba(28, 18, 12, 0.9);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .tab-panel {
+            animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #fdd9b0; border-radius: 999px; }
+        html.dark ::-webkit-scrollbar-thumb { background: #452d1c; }
+
+        .toast-enter { animation: toastIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .toast-exit { animation: toastOut 0.25s ease-in forwards; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(-16px) scale(0.95); }
+        }
+    </style>
+<style>
+ html,body{touch-action:pan-x pan-y}
+ body{overflow-x:clip}
+ input,select,textarea{font-size:16px!important}
+</style>
+</head>
+<body class="min-h-screen pb-24 md:pb-12 antialiased selection:bg-emerald-200 selection:text-emerald-900 dark:selection:bg-emerald-800 dark:selection:text-emerald-100">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-80 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- LOGIN OVERLAY MODAL (Firebase Auth) -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-sage-900/45 dark:bg-black/75 backdrop-blur-md">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-white/60 dark:border-white/10">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-sage-700 text-white flex items-center justify-center shadow-lg mb-3">
+                    <i data-lucide="bike" class="w-8 h-8"></i>
+                </div>
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 mb-1.5">DompetOjol Cloud</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-sage-900 dark:text-white">Masuk ke DompetOjol</h2>
+                <p class="text-xs sm:text-sm text-sage-600 dark:text-emerald-200/70 mt-1">
+                    Data tersinkron real-time antara Driver & Pemantau.
+                </p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-emerald-200/80 mb-1.5">Email</label>
+                    <input id="login-email" type="email" required autocomplete="email" placeholder="contoh@email.com" class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white/90 dark:bg-forest-800 px-4 py-3 text-sm font-medium text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-emerald-200/80 mb-1.5">Password</label>
+                    <div class="relative">
+                        <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white/90 dark:bg-forest-800 pl-4 pr-12 py-3 text-sm font-medium text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <button type="button" aria-label="Lihat kata sandi" onclick="const i=document.getElementById('login-password'),show=i.type==='password';i.type=show?'text':'password';this.querySelector('.slash').classList.toggle('hidden',!show);this.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Lihat kata sandi')" class="absolute inset-y-0 right-0 px-4 flex items-center text-sage-600 dark:text-emerald-200/70"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash hidden" d="M3 3l18 18"/></svg></button>
+                    </div>
+                </div>
+
+                <p id="login-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-500/30 rounded-xl px-3 py-2"></p>
+
+                <button id="login-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-sage-700 hover:from-emerald-700 hover:to-sage-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sage-900/40 dark:bg-black/60 backdrop-blur-sm transition-opacity">
+        <div class="glass-card rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-bold text-sage-900 dark:text-white mb-1">Konfirmasi</h3>
+            <p id="confirm-message" class="text-sm text-sage-700 dark:text-emerald-100/75 mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex gap-3">
+                <button id="confirm-cancel-btn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-sage-700 dark:text-emerald-100 bg-sage-100 dark:bg-forest-800 hover:bg-sage-200 dark:hover:bg-forest-700 transition-colors">
+                    Batal
+                </button>
+                <button id="confirm-ok-btn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Wrapper -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+        
+        <!-- 1. HEADER & REAL-TIME CLOCK -->
+        <header class="glass-card rounded-3xl p-5 sm:p-6 mb-5 sm:mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Greeting & Brand -->
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-sage-700 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i data-lucide="bike" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">DompetOjol</span>
+                            <span id="role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage-100 dark:bg-forest-800 text-sage-700 dark:text-emerald-200">Menghubungkan...</span>
+                            <span id="greeting-badge" class="text-xs font-medium text-sage-600 dark:text-emerald-200/70">Semangat mencari rezeki!</span>
+                        </div>
+                        <h1 id="greeting-text" class="text-xl sm:text-2xl font-extrabold text-sage-900 dark:text-white mt-0.5 tracking-tight">
+                            Selamat Siang, Gilang!
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Real-time Clock, Dark Mode & Logout -->
+                <div class="flex items-center justify-between lg:justify-end gap-2.5">
+                    <div class="flex items-center gap-2.5 bg-cream-100/80 dark:bg-forest-800/80 border border-sage-200/70 dark:border-white/10 rounded-2xl px-4 py-2.5 flex-1 sm:flex-initial">
+                        <div class="w-9 h-9 rounded-xl bg-white dark:bg-forest-700 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shadow-sm shrink-0">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div id="live-clock" class="text-base sm:text-lg font-extrabold tabular-nums text-sage-900 dark:text-white leading-none">
+                                00:00:00 <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">WIB</span>
+                            </div>
+                            <div id="live-date" class="text-[11px] sm:text-xs font-medium text-sage-600 dark:text-emerald-200/70 mt-1">
+                                Memuat tanggal...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dark Mode Toggle Button -->
+                    <button id="theme-toggle-btn" onclick="toggleTheme()" title="Ganti Tema Terang / Gelap" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-cream-100/90 dark:bg-forest-800 hover:bg-emerald-100 dark:hover:bg-forest-700 border border-sage-200/70 dark:border-white/10 text-sage-800 dark:text-amber-300 flex items-center justify-center shadow-sm transition-all shrink-0 active:scale-95">
+                        <i id="theme-icon-moon" data-lucide="moon" class="w-5 h-5"></i>
+                        <i id="theme-icon-sun" data-lucide="sun" class="w-5 h-5 hidden"></i>
+                    </button>
+
+                    <!-- Logout Button -->
+                    <button id="logout-btn" title="Keluar Akun" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-50/90 dark:bg-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200/70 dark:border-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center shadow-sm transition-all shrink-0 active:scale-95">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Daily Motivation Widget -->
+            <div onclick="shuffleQuote()" title="Klik untuk ganti kata motivasi" class="mt-4 group cursor-pointer bg-gradient-to-r from-emerald-50/90 via-cream-50/90 to-sage-50/90 dark:from-forest-800/80 dark:via-forest-900/70 dark:to-forest-800/80 hover:from-emerald-100/70 hover:to-sage-100/70 dark:hover:from-forest-700/80 dark:hover:to-forest-700/80 border border-emerald-200/60 dark:border-emerald-500/20 rounded-2xl p-3.5 sm:px-4 flex items-center justify-between gap-3 transition-all duration-200">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600/10 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <p id="motivation-text" class="text-xs sm:text-sm font-medium text-sage-800 dark:text-emerald-50/90 italic leading-snug">
+                        "Rezeki tidak akan tertukar. Tetap jaga keselamatan di jalan dan tersenyumlah pada setiap pelanggan!"
+                    </p>
+                </div>
+                <button type="button" class="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-white/90 dark:bg-forest-700/90 px-2.5 py-1.5 rounded-xl border border-emerald-200/70 dark:border-white/10 shadow-sm group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Ganti</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-2 glass-card rounded-2xl p-1.5 mb-6 w-fit">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                Dashboard
+            </button>
+            <button onclick="switchTab('add')" data-tab="add" data-driver-only class="tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                Catat Transaksi
+            </button>
+            <button onclick="switchTab('history')" data-tab="history" class="tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                Riwayat
+            </button>
+            <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200">
+                <i data-lucide="target" class="w-4 h-4"></i>
+                Target & Pengaturan
+            </button>
+        </nav>
+
+        <!-- ===================================================================
+             TAB 1: DASHBOARD
+        ==================================================================== -->
+        <main id="tab-dashboard" class="tab-panel space-y-5 sm:space-y-6">
+            
+            <!-- Summary Widgets (Today) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-3xl p-5 hover:translate-y-[-2px] transition-transform duration-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70">Pemasukan Hari Ini</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div id="today-income" class="text-2xl font-extrabold text-emerald-800 dark:text-emerald-300 tracking-tight">Rp 0</div>
+                    <div id="today-order-count" class="text-xs font-medium text-sage-600 dark:text-emerald-200/60 mt-1">0 transaksi masuk</div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5 hover:translate-y-[-2px] transition-transform duration-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70">Pengeluaran Hari Ini</span>
+                        <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                            <i data-lucide="trending-down" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div id="today-expense" class="text-2xl font-extrabold text-rose-700 dark:text-rose-400 tracking-tight">Rp 0</div>
+                    <div id="today-expense-count" class="text-xs font-medium text-sage-600 dark:text-emerald-200/60 mt-1">0 transaksi keluar</div>
+                </div>
+
+                <div class="rounded-3xl p-5 bg-gradient-to-br from-emerald-600 to-sage-800 dark:from-emerald-700 dark:to-forest-800 text-white shadow-glass border border-white/10 hover:translate-y-[-2px] transition-transform duration-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Pendapatan Bersih</span>
+                        <div class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div id="today-net" class="text-2xl font-extrabold tracking-tight">Rp 0</div>
+                    <div class="text-xs font-medium text-emerald-100/90 mt-1">Untung bersih hari ini</div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5 hover:translate-y-[-2px] transition-transform duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70">Target Harian</span>
+                            <button onclick="switchTab('settings')" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1">
+                                <i data-lucide="eye" class="w-3 h-3"></i> Detail
+                            </button>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span id="target-percent" class="text-2xl font-extrabold text-sage-900 dark:text-white">0%</span>
+                            <span id="target-nominal-label" class="text-xs font-medium text-sage-600 dark:text-emerald-200/60">dari Rp 200.000</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="w-full h-3 bg-sage-100 dark:bg-forest-800 rounded-full overflow-hidden">
+                            <div id="target-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <p id="target-status-text" class="text-xs font-medium text-sage-600 dark:text-emerald-200/70 mt-1.5">Ayo gas orderannya!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chart & Quick Add Grid -->
+            <section id="dashboard-chart-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div id="chart-container-card" class="lg:col-span-2 glass-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-sage-900 dark:text-white">Statistik 7 Hari Terakhir</h2>
+                            <p class="text-xs text-sage-600 dark:text-emerald-200/65">Perbandingan Pemasukan vs Pengeluaran harian</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Pemasukan</span>
+                            <span class="flex items-center gap-1.5 text-rose-600 dark:text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Pengeluaran</span>
+                        </div>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Quick Add Card (Driver Only) -->
+                <div id="quick-add-card" data-driver-only class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-sage-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="zap" class="w-5 h-5 text-amber-500"></i>
+                            Catat Cepat
+                        </h2>
+                        <p class="text-xs text-sage-600 dark:text-emerald-200/65 mt-0.5 mb-4">Input instan saat nunggu orderan</p>
+
+                        <form id="quick-add-form" class="space-y-3">
+                            <div class="grid grid-cols-2 gap-1.5 p-1 bg-sage-100 dark:bg-forest-800 rounded-xl">
+                                <button type="button" id="qa-type-income" onclick="setQuickType('income')" class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-forest-700 text-emerald-700 dark:text-emerald-300 shadow-sm transition-all">
+                                    + Pemasukan
+                                </button>
+                                <button type="button" id="qa-type-expense" onclick="setQuickType('expense')" class="py-2 rounded-lg text-xs font-bold text-sage-600 dark:text-emerald-200/60 hover:text-sage-900 dark:hover:text-white transition-all">
+                                    - Pengeluaran
+                                </button>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-sage-700 dark:text-emerald-200/80 mb-1">Kategori</label>
+                                <select id="qa-category" class="w-full rounded-xl border border-sage-200 dark:border-white/10 bg-white/90 dark:bg-forest-800 px-3 py-2.5 text-sm font-medium text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-sage-700 dark:text-emerald-200/80 mb-1">Nominal (Rp)</label>
+                                <input id="qa-amount" type="number" min="100" step="100" placeholder="Contoh: 25000" required class="w-full rounded-xl border border-sage-200 dark:border-white/10 bg-white/90 dark:bg-forest-800 px-3 py-2.5 text-sm font-bold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 placeholder:text-sage-400 dark:placeholder:text-emerald-200/35">
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                                Simpan Cepat
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5 Latest Transactions -->
+            <section class="glass-card rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-sage-900 dark:text-white">5 Transaksi Terbaru</h2>
+                        <p class="text-xs text-sage-600 dark:text-emerald-200/65">Catatan aktivitas pemasukan & pengeluaran terakhir</p>
+                    </div>
+                    <button onclick="switchTab('history')" class="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 flex items-center gap-1">
+                        Lihat Semua <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="latest-transactions-list" class="space-y-2.5"></div>
+            </section>
+        </main>
+
+        <!-- ===================================================================
+             TAB 2: CATAT TRANSAKSI (DRIVER ONLY)
+        ==================================================================== -->
+        <main id="tab-add" class="tab-panel hidden">
+            <div class="max-w-2xl mx-auto glass-card rounded-3xl p-5 sm:p-7">
+                <div class="mb-6">
+                    <h2 class="text-xl font-extrabold text-sage-900 dark:text-white">Catat Transaksi Baru</h2>
+                    <p class="text-sm text-sage-600 dark:text-emerald-200/65 mt-1">Lengkapi detail pemasukan orderan atau pengeluaran operasional Anda.</p>
+                </div>
+
+                <form id="full-transaction-form" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-2">Jenis Transaksi</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" id="ft-type-income" onclick="setFullType('income')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 font-bold text-sm transition-all">
+                                <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                                Pemasukan
+                            </button>
+                            <button type="button" id="ft-type-expense" onclick="setFullType('expense')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-sage-200 dark:border-white/10 bg-white/70 dark:bg-forest-800/70 text-sage-600 dark:text-emerald-200/60 font-bold text-sm hover:border-rose-300 transition-all">
+                                <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                                Pengeluaran
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ft-category" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Kategori</label>
+                            <select id="ft-category" required class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 px-4 py-3 text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="ft-platform" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Platform / Aplikasi</label>
+                            <select id="ft-platform" required class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 px-4 py-3 text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                <option value="Gojek">Gojek</option>
+                                <option value="Grab">Grab</option>
+                                <option value="Maxim">Maxim</option>
+                                <option value="inDrive">inDrive</option>
+                                <option value="ShopeeFood">ShopeeFood</option>
+                                <option value="Offline/Lainnya">Offline / Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ft-amount" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Nominal (Rupiah)</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sage-500 dark:text-emerald-300 font-bold text-sm">Rp</span>
+                            <input id="ft-amount" type="number" min="100" step="100" placeholder="0" required class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 pl-12 pr-4 py-3.5 text-lg font-extrabold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-2.5">
+                            <button type="button" onclick="addNominalChip(10000)" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-forest-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-sage-700 dark:text-emerald-200 text-xs font-semibold transition-colors">+10rb</button>
+                            <button type="button" onclick="addNominalChip(15000)" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-forest-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-sage-700 dark:text-emerald-200 text-xs font-semibold transition-colors">+15rb</button>
+                            <button type="button" onclick="addNominalChip(20000)" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-forest-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-sage-700 dark:text-emerald-200 text-xs font-semibold transition-colors">+20rb</button>
+                            <button type="button" onclick="addNominalChip(25000)" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-forest-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-sage-700 dark:text-emerald-200 text-xs font-semibold transition-colors">+25rb</button>
+                            <button type="button" onclick="addNominalChip(50000)" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-forest-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-sage-700 dark:text-emerald-200 text-xs font-semibold transition-colors">+50rb</button>
+                            <button type="button" onclick="addNominalChip(100000)" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-forest-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-sage-700 dark:text-emerald-200 text-xs font-semibold transition-colors">+100rb</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ft-datetime" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Tanggal & Waktu</label>
+                        <input id="ft-datetime" type="datetime-local" required class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 px-4 py-3 text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    </div>
+
+                    <div>
+                        <label for="ft-note" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Catatan (Opsional)</label>
+                        <textarea id="ft-note" rows="2" placeholder="Contoh: Antar penumpang ke stasiun, dapat tip kopi..." class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 px-4 py-3 text-sm text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none placeholder:text-sage-400 dark:placeholder:text-emerald-200/35"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-sage-700 hover:from-emerald-700 hover:to-sage-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-5 h-5"></i>
+                        Simpan Transaksi
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- ===================================================================
+             TAB 3: RIWAYAT
+        ==================================================================== -->
+        <main id="tab-history" class="tab-panel hidden space-y-5">
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-sage-900 dark:text-white">Riwayat Transaksi</h2>
+                        <p id="history-summary-label" class="text-xs text-sage-600 dark:text-emerald-200/65 mt-0.5">Menampilkan semua transaksi</p>
+                    </div>
+                    <button onclick="exportCSV()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Export CSV
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-5">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-sage-400 dark:text-emerald-300/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="history-search" oninput="renderHistory()" type="text" placeholder="Cari catatan, kategori, atau platform..." class="w-full rounded-xl border border-sage-200 dark:border-white/10 bg-white/90 dark:bg-forest-800 pl-10 pr-4 py-2.5 text-sm text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 placeholder:text-sage-400 dark:placeholder:text-emerald-200/35">
+                    </div>
+                    <div class="flex gap-1.5 bg-sage-100 dark:bg-forest-800 p-1 rounded-xl shrink-0">
+                        <button onclick="setHistoryFilter('all')" data-filter="all" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-forest-700 text-sage-900 dark:text-white shadow-sm transition-all">Semua</button>
+                        <button onclick="setHistoryFilter('income')" data-filter="income" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-bold text-sage-600 dark:text-emerald-200/60 hover:text-sage-900 dark:hover:text-white transition-all">Pemasukan</button>
+                        <button onclick="setHistoryFilter('expense')" data-filter="expense" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-bold text-sage-600 dark:text-emerald-200/60 hover:text-sage-900 dark:hover:text-white transition-all">Pengeluaran</button>
+                    </div>
+                </div>
+
+                <div id="history-list" class="space-y-2.5"></div>
+            </div>
+        </main>
+
+        <!-- ===================================================================
+             TAB 4: TARGET & PENGATURAN
+        ==================================================================== -->
+        <main id="tab-settings" class="tab-panel hidden space-y-5">
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="glass-card rounded-3xl p-5">
+                    <div class="flex items-center gap-2 text-sage-600 dark:text-emerald-200/70 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i data-lucide="package-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                        Total Order Bulan Ini
+                    </div>
+                    <div id="month-total-orders" class="text-2xl font-extrabold text-sage-900 dark:text-white">0</div>
+                    <p class="text-xs text-sage-600 dark:text-emerald-200/60 mt-1">Transaksi pemasukan bulan ini</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5">
+                    <div class="flex items-center gap-2 text-sage-600 dark:text-emerald-200/70 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                        Rata-rata Bersih / Hari
+                    </div>
+                    <div id="month-avg-daily" class="text-2xl font-extrabold text-sage-900 dark:text-white">Rp 0</div>
+                    <p class="text-xs text-sage-600 dark:text-emerald-200/60 mt-1">Berdasarkan hari aktif tercatat</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5">
+                    <div class="flex items-center gap-2 text-sage-600 dark:text-emerald-200/70 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                        Total Bersih Bulan Ini
+                    </div>
+                    <div id="month-net-total" class="text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">Rp 0</div>
+                    <div id="month-target-sub" class="text-xs text-sage-600 dark:text-emerald-200/60 mt-1">0% dari target bulanan</div>
+                </div>
+            </section>
+
+            <section class="glass-card rounded-3xl p-5 sm:p-7">
+                <h2 class="text-lg font-extrabold text-sage-900 dark:text-white mb-1">Profil & Target Keuangan</h2>
+                <p id="settings-subtitle" class="text-xs text-sage-600 dark:text-emerald-200/65 mb-5">Atur nama driver dan target pendapatan bersih harian/bulanan.</p>
+
+                <form id="settings-form" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="set-driver-name" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Nama Driver</label>
+                        <input id="set-driver-name" type="text" required placeholder="Gilang" class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 px-4 py-3 text-sm font-bold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-60">
+                    </div>
+                    <div>
+                        <label for="set-daily-target" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Target Harian (Rp)</label>
+                        <input id="set-daily-target" type="number" min="10000" step="5000" required class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 px-4 py-3 text-sm font-bold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-60">
+                    </div>
+                    <div>
+                        <label for="set-monthly-target" class="block text-xs font-bold uppercase tracking-wider text-sage-600 dark:text-emerald-200/70 mb-1.5">Target Bulanan (Rp)</label>
+                        <input id="set-monthly-target" type="number" min="100000" step="50000" required class="w-full rounded-2xl border border-sage-200 dark:border-white/10 bg-white dark:bg-forest-800 px-4 py-3 text-sm font-bold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-60">
+                    </div>
+                    <div data-driver-only class="sm:col-span-3 flex justify-end mt-1">
+                        <button type="submit" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Danger Zone (Driver Only) -->
+            <section data-driver-only class="glass-card rounded-3xl p-5 sm:p-6 border border-rose-200/70 dark:border-rose-500/20">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-rose-700 dark:text-rose-400">Kelola Data Cloud</h3>
+                        <p class="text-xs text-sage-600 dark:text-emerald-200/65 mt-0.5">Hapus semua riwayat transaksi dari Firestore dan mulai dari nol.</p>
+                    </div>
+                    <button onclick="confirmResetData()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-sm font-bold transition-colors flex items-center justify-center gap-2 shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        Reset Semua Data
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 glass-nav z-40 px-2 pb-safe">
+        <div class="flex items-center justify-around py-2">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>Beranda</span>
+            </button>
+            <button onclick="switchTab('add')" data-tab="add" data-driver-only class="tab-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>Catat</span>
+            </button>
+            <button onclick="switchTab('history')" data-tab="history" class="tab-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <span>Riwayat</span>
+            </button>
+            <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all">
+                <i data-lucide="target" class="w-5 h-5"></i>
+                <span>Target</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN APP SCRIPT (UI & STATE) -->
+    <script>
+        const THEME_KEY = 'dompet_ojol_theme_v1';
+
+        const CATEGORIES = {
+            income: ['Order Penumpang', 'Food / Antar Makanan', 'Kirim Paket', 'Tip Pelanggan', 'Bonus / Insentif'],
+            expense: ['Bensin', 'Makan / Minum', 'Servis / Oli', 'Kuota / Pulsa', 'Parkir / Tol', 'Lainnya']
+        };
+
+        const MOTIVATION_QUOTES = [
+            "Rezeki tidak akan tertukar. Tetap jaga keselamatan di jalan dan tersenyumlah pada setiap pelanggan!",
+            "Setiap kilometer yang kamu tempuh adalah bentuk perjuangan mulia untuk orang tersayang di rumah.",
+            "Hujan atau panas, tetap semangat! Jangan lupa minum air putih dan istirahat sejenak saat lelah.",
+            "Keberkahan rezeki ada pada kejujuran, kesabaran, dan rasa syukur di setiap orderan yang masuk.",
+            "Orderan sepi bukan berarti gagal, tapi waktu yang tepat untuk merapikan strategi dan berdoa.",
+            "Salam satu aspal, Gilang! Semoga hari ini gacor, jalanan lancar, dan selalu dipertemukan pelanggan baik.",
+            "Catat setiap rupiahnya, karena hasil kecil yang dikelola dengan baik akan jadi tabungan besar."
+        ];
+
+        window.appState = {
+            transactions: [],
+            settings: {
+                driverName: 'Gilang',
+                dailyTarget: 200000,
+                monthlyTarget: 5000000
+            },
+            role: null, // 'driver' | 'viewer'
+            theme: localStorage.getItem(THEME_KEY) || 'light',
+            activeTab: 'dashboard',
+            quickType: 'income',
+            fullType: 'income',
+            historyFilter: 'all',
+            currentQuoteIndex: 0
+        };
+
+        let weeklyChartInstance = null;
+        let confirmCallback = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme(window.appState.theme);
+            initClock();
+            populateCategorySelect('qa-category', window.appState.quickType);
+            populateCategorySelect('ft-category', window.appState.fullType);
+            setDefaultDateTime();
+            bindForms();
+            initConfirmModal();
+            switchTab('dashboard');
+            lucide.createIcons();
+        });
+
+        function applyTheme(theme) {
+            window.appState.theme = theme;
+            const html = document.documentElement;
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const sunIcon = document.getElementById('theme-icon-sun');
+
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                if (moonIcon) moonIcon.classList.add('hidden');
+                if (sunIcon) sunIcon.classList.remove('hidden');
+            } else {
+                html.classList.remove('dark');
+                if (moonIcon) moonIcon.classList.remove('hidden');
+                if (sunIcon) sunIcon.classList.add('hidden');
+            }
+
+            localStorage.setItem(THEME_KEY, theme);
+            if (window.appState.activeTab === 'dashboard') renderWeeklyChart();
+        }
+
+        function toggleTheme() {
+            const nextTheme = window.appState.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            showToast(nextTheme === 'dark' ? 'Mode gelap aktif' : 'Mode terang aktif', 'success');
+        }
+
+        function updateGreetingText() {
+            const now = new Date();
+            const hour = now.getHours();
+            const name = window.appState.settings.driverName || 'Gilang';
+
+            let greet = 'Selamat Malam';
+            let badge = 'Jangan lupa istirahat & cek kondisi motor';
+            if (hour >= 4 && hour < 11) {
+                greet = 'Selamat Pagi';
+                badge = 'Semoga hari ini gacor & penuh berkah!';
+            } else if (hour >= 11 && hour < 15) {
+                greet = 'Selamat Siang';
+                badge = 'Tetap fokus di jalan & jangan lupa makan siang!';
+            } else if (hour >= 15 && hour < 18) {
+                greet = 'Selamat Sore';
+                badge = 'Semangat ngejar target jam pulang kerja!';
+            }
+
+            document.getElementById('greeting-text').textContent = `${greet}, ${name}!`;
+            document.getElementById('greeting-badge').textContent = badge;
+            document.title = `DompetOjol — Catatan Keuangan ${name}`;
+        }
+
+        function initClock() {
+            const update = () => {
+                const now = new Date();
+                updateGreetingText();
+                const timeStr = now.toLocaleTimeString('id-ID', {
+                    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                }).replace(/\./g, ':');
+                document.getElementById('live-clock').innerHTML = `${timeStr} <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">WIB</span>`;
+                document.getElementById('live-date').textContent = now.toLocaleDateString('id-ID', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                });
+            };
+            update();
+            setInterval(update, 1000);
+        }
+
+        function shuffleQuote() {
+            let nextIdx;
+            do {
+                nextIdx = Math.floor(Math.random() * MOTIVATION_QUOTES.length);
+            } while (nextIdx === window.appState.currentQuoteIndex && MOTIVATION_QUOTES.length > 1);
+            window.appState.currentQuoteIndex = nextIdx;
+            const el = document.getElementById('motivation-text');
+            el.style.opacity = '0';
+            setTimeout(() => {
+                el.textContent = `"${MOTIVATION_QUOTES[nextIdx]}"`;
+                el.style.opacity = '1';
+                el.style.transition = 'opacity 0.25s ease';
+            }, 150);
+        }
+
+        function switchTab(tabId) {
+            if (tabId === 'add' && window.appState.role !== 'driver') {
+                tabId = 'dashboard';
+            }
+            window.appState.activeTab = tabId;
+
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const activePanel = document.getElementById(`tab-${tabId}`);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-sm transition-all duration-200';
+                } else {
+                    btn.className = 'tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-sage-700 dark:text-emerald-200/70 hover:bg-sage-100/80 dark:hover:bg-forest-800 transition-all duration-200';
+                }
+            });
+
+            document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'tab-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-forest-800 transition-all';
+                } else {
+                    btn.className = 'tab-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold text-sage-500 dark:text-emerald-200/50 transition-all';
+                }
+            });
+
+            if (tabId === 'dashboard') renderDashboard();
+            else if (tabId === 'history') renderHistory();
+            else if (tabId === 'settings') renderSettings();
+            else if (tabId === 'add') setDefaultDateTime();
+
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function populateCategorySelect(selectId, type) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            select.innerHTML = CATEGORIES[type].map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        }
+
+        function setQuickType(type) {
+            window.appState.quickType = type;
+            const incBtn = document.getElementById('qa-type-income');
+            const expBtn = document.getElementById('qa-type-expense');
+            if (type === 'income') {
+                incBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-forest-700 text-emerald-700 dark:text-emerald-300 shadow-sm transition-all';
+                expBtn.className = 'py-2 rounded-lg text-xs font-bold text-sage-600 dark:text-emerald-200/60 hover:text-sage-900 dark:hover:text-white transition-all';
+            } else {
+                expBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-forest-700 text-rose-600 dark:text-rose-400 shadow-sm transition-all';
+                incBtn.className = 'py-2 rounded-lg text-xs font-bold text-sage-600 dark:text-emerald-200/60 hover:text-sage-900 dark:hover:text-white transition-all';
+            }
+            populateCategorySelect('qa-category', type);
+        }
+
+        function setFullType(type) {
+            window.appState.fullType = type;
+            const incBtn = document.getElementById('ft-type-income');
+            const expBtn = document.getElementById('ft-type-expense');
+            if (type === 'income') {
+                incBtn.className = 'flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 font-bold text-sm transition-all';
+                expBtn.className = 'flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-sage-200 dark:border-white/10 bg-white/70 dark:bg-forest-800/70 text-sage-600 dark:text-emerald-200/60 font-bold text-sm hover:border-rose-300 transition-all';
+            } else {
+                expBtn.className = 'flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-900/35 text-rose-700 dark:text-rose-300 font-bold text-sm transition-all';
+                incBtn.className = 'flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-sage-200 dark:border-white/10 bg-white/70 dark:bg-forest-800/70 text-sage-600 dark:text-emerald-200/60 font-bold text-sm hover:border-emerald-300 transition-all';
+            }
+            populateCategorySelect('ft-category', type);
+        }
+
+        function addNominalChip(val) {
+            const input = document.getElementById('ft-amount');
+            input.value = (parseInt(input.value, 10) || 0) + val;
+        }
+
+        function setDefaultDateTime() {
+            const input = document.getElementById('ft-datetime');
+            if (!input) return;
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            input.value = new Date(now - offset).toISOString().slice(0, 16);
+        }
+
+        function bindForms() {
+            document.getElementById('quick-add-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const amount = parseInt(document.getElementById('qa-amount').value, 10);
+                const category = document.getElementById('qa-category').value;
+                if (!amount || amount <= 0) return showToast('Masukkan nominal yang valid.', 'error');
+
+                try {
+                    await window.firebaseAPI.addTransaction({
+                        type: window.appState.quickType,
+                        category,
+                        platform: window.appState.quickType === 'income' ? 'Gojek' : 'Offline/Lainnya',
+                        amount,
+                        note: 'Input cepat',
+                        date: new Date().toISOString()
+                    });
+                    document.getElementById('qa-amount').value = '';
+                    showToast(`${window.appState.quickType === 'income' ? 'Pemasukan' : 'Pengeluaran'} ${formatRupiah(amount)} tersimpan!`, 'success');
+                } catch (err) {
+                    showToast(err.message || 'Gagal menyimpan transaksi.', 'error');
+                }
+            });
+
+            document.getElementById('full-transaction-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const amount = parseInt(document.getElementById('ft-amount').value, 10);
+                const category = document.getElementById('ft-category').value;
+                const platform = document.getElementById('ft-platform').value;
+                const dtVal = document.getElementById('ft-datetime').value;
+                const note = document.getElementById('ft-note').value.trim();
+                if (!amount || amount <= 0) return showToast('Masukkan nominal yang valid.', 'error');
+
+                try {
+                    await window.firebaseAPI.addTransaction({
+                        type: window.appState.fullType,
+                        category,
+                        platform,
+                        amount,
+                        note: note || category,
+                        date: dtVal ? new Date(dtVal).toISOString() : new Date().toISOString()
+                    });
+                    document.getElementById('ft-amount').value = '';
+                    document.getElementById('ft-note').value = '';
+                    setDefaultDateTime();
+                    showToast(`Transaksi ${formatRupiah(amount)} berhasil disimpan!`, 'success');
+                    switchTab('dashboard');
+                } catch (err) {
+                    showToast(err.message || 'Gagal menyimpan transaksi.', 'error');
+                }
+            });
+
+            document.getElementById('settings-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const driverName = document.getElementById('set-driver-name').value.trim() || 'Gilang';
+                const dailyTarget = parseInt(document.getElementById('set-daily-target').value, 10);
+                const monthlyTarget = parseInt(document.getElementById('set-monthly-target').value, 10);
+                if (!dailyTarget || !monthlyTarget || dailyTarget <= 0 || monthlyTarget <= 0) {
+                    return showToast('Target harus lebih dari Rp 0.', 'error');
+                }
+
+                try {
+                    await window.firebaseAPI.saveSettings({ driverName, dailyTarget, monthlyTarget });
+                    showToast('Profil & target berhasil diperbarui!', 'success');
+                } catch (err) {
+                    showToast(err.message || 'Gagal menyimpan pengaturan.', 'error');
+                }
+            });
+        }
+
+        function isSameDay(d1, d2) {
+            return d1.getFullYear() === d2.getFullYear() &&
+                   d1.getMonth() === d2.getMonth() &&
+                   d1.getDate() === d2.getDate();
+        }
+
+        function formatRupiah(num) {
+            const prefix = num < 0 ? '-Rp ' : 'Rp ';
+            return prefix + Math.abs(num).toLocaleString('id-ID');
+        }
+
+        function renderAll() {
+            updateGreetingText();
+            renderDashboard();
+            renderHistory();
+            renderSettings();
+        }
+
+        function renderDashboard() {
+            const today = new Date();
+            let incomeToday = 0, expenseToday = 0, incCount = 0, expCount = 0;
+
+            window.appState.transactions.forEach(tx => {
+                if (isSameDay(new Date(tx.date), today)) {
+                    if (tx.type === 'income') { incomeToday += tx.amount; incCount++; }
+                    else { expenseToday += tx.amount; expCount++; }
+                }
+            });
+
+            const netToday = incomeToday - expenseToday;
+            const target = window.appState.settings.dailyTarget || 200000;
+            const pct = Math.max(0, Math.round((netToday / target) * 100));
+
+            document.getElementById('today-income').textContent = formatRupiah(incomeToday);
+            document.getElementById('today-order-count').textContent = `${incCount} transaksi masuk`;
+            document.getElementById('today-expense').textContent = formatRupiah(expenseToday);
+            document.getElementById('today-expense-count').textContent = `${expCount} transaksi keluar`;
+            document.getElementById('today-net').textContent = formatRupiah(netToday);
+
+            document.getElementById('target-percent').textContent = `${pct}%`;
+            document.getElementById('target-nominal-label').textContent = `dari ${formatRupiah(target)}`;
+            document.getElementById('target-progress-bar').style.width = `${Math.min(100, pct)}%`;
+
+            const statusEl = document.getElementById('target-status-text');
+            if (pct >= 100) {
+                statusEl.textContent = 'Mantap! Target harian tercapai 🎉';
+                statusEl.className = 'text-xs font-bold text-emerald-700 dark:text-emerald-300 mt-1.5';
+            } else if (pct >= 50) {
+                statusEl.textContent = `Kurang ${formatRupiah(target - netToday)} lagi!`;
+                statusEl.className = 'text-xs font-semibold text-sage-700 dark:text-emerald-100/80 mt-1.5';
+            } else {
+                statusEl.textContent = 'Ayo gas orderannya, semangat!';
+                statusEl.className = 'text-xs font-medium text-sage-600 dark:text-emerald-200/70 mt-1.5';
+            }
+
+            renderWeeklyChart();
+            renderLatestTransactions();
+        }
+
+        function renderWeeklyChart() {
+            const canvas = document.getElementById('weeklyChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const isDark = window.appState.theme === 'dark';
+
+            const labels = [], incomeData = [], expenseData = [];
+            const today = new Date();
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                labels.push(d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' }));
+                let inc = 0, exp = 0;
+                window.appState.transactions.forEach(tx => {
+                    if (isSameDay(new Date(tx.date), d)) {
+                        if (tx.type === 'income') inc += tx.amount;
+                        else exp += tx.amount;
+                    }
+                });
+                incomeData.push(inc);
+                expenseData.push(exp);
+            }
+
+            if (weeklyChartInstance) weeklyChartInstance.destroy();
+
+            weeklyChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Pemasukan', data: incomeData, backgroundColor: isDark ? 'rgba(251, 146, 60, 0.85)' : 'rgba(249, 115, 22, 0.85)', borderRadius: 8, barPercentage: 0.75 },
+                        { label: 'Pengeluaran', data: expenseData, backgroundColor: isDark ? 'rgba(251, 113, 133, 0.8)' : 'rgba(244, 63, 94, 0.7)', borderRadius: 8, barPercentage: 0.75 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: isDark ? '#1c120c' : '#43220d',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffedd5',
+                            borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'transparent',
+                            borderWidth: isDark ? 1 : 0,
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: { label: (c) => `${c.dataset.label}: ${formatRupiah(c.raw)}` }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(253, 217, 176, 0.45)', drawBorder: false },
+                            ticks: { color: isDark ? '#fed7aa' : '#b8631f', font: { size: 11, family: 'Plus Jakarta Sans' }, callback: (v) => v >= 1000 ? `${v / 1000}rb` : v }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: isDark ? '#ffedd5' : '#8f4a17', font: { size: 11, weight: '600', family: 'Plus Jakarta Sans' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createTransactionItemHTML(tx, allowDelete = false) {
+            const isInc = tx.type === 'income';
+            const d = new Date(tx.date);
+            const dateStr = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+            const timeStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':');
+            const canDelete = allowDelete && window.appState.role === 'driver';
+
+            return `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-forest-800/70 hover:bg-white dark:hover:bg-forest-700/80 border border-sage-100/80 dark:border-white/5 transition-all shadow-sm">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl ${isInc ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400'} flex items-center justify-center shrink-0">
+                            <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="text-sm font-bold text-sage-900 dark:text-white truncate">${tx.category}</h4>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sage-100 dark:bg-forest-900/80 text-sage-700 dark:text-emerald-200/80">${tx.platform}</span>
+                            </div>
+                            <p class="text-xs text-sage-600 dark:text-emerald-200/60 truncate mt-0.5">${tx.note || '-'} • ${dateStr}, ${timeStr}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <span class="text-sm font-extrabold ${isInc ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'}">
+                            ${isInc ? '+' : '-'}${formatRupiah(tx.amount)}
+                        </span>
+                        ${canDelete ? `
+                            <button onclick="confirmDeleteTransaction('${tx.id}')" title="Hapus transaksi" class="p-2 rounded-xl text-sage-400 dark:text-emerald-200/40 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLatestTransactions() {
+            const container = document.getElementById('latest-transactions-list');
+            const top5 = [...window.appState.transactions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+            if (top5.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-sm text-sage-500 dark:text-emerald-200/50">Belum ada transaksi tercatat.</div>`;
+                return;
+            }
+            container.innerHTML = top5.map(tx => createTransactionItemHTML(tx, false)).join('');
+            lucide.createIcons();
+        }
+
+        function setHistoryFilter(filter) {
+            window.appState.historyFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-forest-700 text-sage-900 dark:text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-lg text-xs font-bold text-sage-600 dark:text-emerald-200/60 hover:text-sage-900 dark:hover:text-white transition-all';
+                }
+            });
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const query = (document.getElementById('history-search').value || '').toLowerCase();
+            const container = document.getElementById('history-list');
+            let filtered = [...window.appState.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (window.appState.historyFilter !== 'all') filtered = filtered.filter(tx => tx.type === window.appState.historyFilter);
+            if (query) {
+                filtered = filtered.filter(tx =>
+                    tx.category.toLowerCase().includes(query) ||
+                    tx.platform.toLowerCase().includes(query) ||
+                    (tx.note && tx.note.toLowerCase().includes(query))
+                );
+            }
+
+            document.getElementById('history-summary-label').textContent = `Menampilkan ${filtered.length} transaksi`;
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-sage-500 dark:text-emerald-200/50">
+                        <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                        <p class="text-sm font-medium">Tidak ada transaksi yang cocok.</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+            container.innerHTML = filtered.map(tx => createTransactionItemHTML(tx, true)).join('');
+            lucide.createIcons();
+        }
+
+        function renderSettings() {
+            const isDriver = window.appState.role === 'driver';
+            document.getElementById('set-driver-name').value = window.appState.settings.driverName || 'Gilang';
+            document.getElementById('set-daily-target').value = window.appState.settings.dailyTarget;
+            document.getElementById('set-monthly-target').value = window.appState.settings.monthlyTarget;
+
+            ['set-driver-name', 'set-daily-target', 'set-monthly-target'].forEach(id => {
+                document.getElementById(id).disabled = !isDriver;
+            });
+            document.getElementById('settings-subtitle').textContent = isDriver
+                ? 'Atur nama driver dan target pendapatan bersih harian/bulanan.'
+                : 'Mode Pantau aktif — hanya akun driver yang dapat mengubah target.';
+
+            const now = new Date();
+            let monthOrders = 0, monthInc = 0, monthExp = 0;
+            const activeDays = new Set();
+
+            window.appState.transactions.forEach(tx => {
+                const d = new Date(tx.date);
+                if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) {
+                    activeDays.add(d.getDate());
+                    if (tx.type === 'income') { monthInc += tx.amount; monthOrders++; }
+                    else monthExp += tx.amount;
+                }
+            });
+
+            const monthNet = monthInc - monthExp;
+            const avgDaily = activeDays.size > 0 ? Math.round(monthNet / activeDays.size) : 0;
+            const mPct = Math.max(0, Math.round((monthNet / (window.appState.settings.monthlyTarget || 1)) * 100));
+
+            document.getElementById('month-total-orders').textContent = monthOrders;
+            document.getElementById('month-avg-daily').textContent = formatRupiah(avgDaily);
+            document.getElementById('month-net-total').textContent = formatRupiah(monthNet);
+            document.getElementById('month-target-sub').textContent = `${mPct}% dari target ${formatRupiah(window.appState.settings.monthlyTarget)}`;
+        }
+
+        function confirmDeleteTransaction(id) {
+            openConfirm('Hapus Transaksi', 'Transaksi yang dihapus dari cloud tidak dapat dikembalikan. Lanjutkan?', async () => {
+                try {
+                    await window.firebaseAPI.deleteTransaction(id);
+                    showToast('Transaksi berhasil dihapus.', 'success');
+                } catch (err) {
+                    showToast(err.message || 'Gagal menghapus transaksi.', 'error');
+                }
+            });
+        }
+
+        function confirmResetData() {
+            openConfirm('Reset Semua Data', 'Semua riwayat transaksi di cloud akan dihapus permanen. Apakah Anda yakin?', async () => {
+                try {
+                    await window.firebaseAPI.resetAllTransactions();
+                    showToast('Seluruh data berhasil direset.', 'success');
+                } catch (err) {
+                    showToast(err.message || 'Gagal mereset data.', 'error');
+                }
+            });
+        }
+
+        function exportCSV() {
+            if (window.appState.transactions.length === 0) return showToast('Belum ada data untuk diexport.', 'error');
+            const safeName = (window.appState.settings.driverName || 'gilang').toLowerCase().replace(/[^a-z0-9]/g, '-');
+            const headers = ['Tanggal', 'Waktu', 'Jenis', 'Kategori', 'Platform', 'Nominal', 'Catatan'];
+            const rows = [...window.appState.transactions]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(tx => {
+                    const d = new Date(tx.date);
+                    return [
+                        d.toLocaleDateString('id-ID'),
+                        d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                        tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+                        `"${tx.category}"`,
+                        `"${tx.platform}"`,
+                        tx.amount,
+                        `"${(tx.note || '').replace(/"/g, '""')}"`
+                    ].join(',');
+                });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `laporan-keuangan-ojol-${safeName}-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Laporan CSV berhasil diunduh!', 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const isSuccess = type === 'success';
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold ${
+                isSuccess ? 'bg-emerald-800 text-white border-emerald-700' : 'bg-rose-700 text-white border-rose-600'
+            }`;
+            toast.innerHTML = `<i data-lucide="${isSuccess ? 'check-circle-2' : 'alert-circle'}" class="w-5 h-5 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        function initConfirmModal() {
+            document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+            document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                closeConfirm();
+            });
+        }
+
+        function openConfirm(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+    </script>
+
+    <!-- FIREBASE MODULE SCRIPT (AUTH + REALTIME FIRESTORE) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, deleteDoc, setDoc, onSnapshot, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDUg43lGPEbsKIC32Wp9pUToxjXN9CIRUw",
+            authDomain: "dompetojol.firebaseapp.com",
+            projectId: "dompetojol",
+            storageBucket: "dompetojol.firebasestorage.app",
+            messagingSenderId: "1088578376621",
+            appId: "1:1088578376621:web:911fc19022a1ae79bc8724",
+            measurementId: "G-E30GZCE5RH"
+        };
+
+        // GANTI DENGAN UID ASLI DARI FIREBASE AUTHENTICATION -> USERS
+        const DRIVER_UID = "PEegDX3byYghGBR3u0MeZpaFwuw1";
+        const VIEWER_UID = "vZrsIjyE6lfSb6oKrtBejmfr4Xt1";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+        let unsubTx = null;
+        let unsubSettings = null;
+
+        function applyRoleUI(role) {
+            window.appState.role = role;
+            const isDriver = role === 'driver';
+
+            document.querySelectorAll('[data-driver-only]').forEach(el => {
+                el.classList.toggle('hidden', !isDriver);
+            });
+
+            const chartCard = document.getElementById('chart-container-card');
+            if (chartCard) {
+                chartCard.classList.toggle('lg:col-span-2', isDriver);
+                chartCard.classList.toggle('lg:col-span-3', !isDriver);
+            }
+
+            const roleBadge = document.getElementById('role-badge');
+            if (roleBadge) {
+                roleBadge.textContent = isDriver ? 'Mode Driver (Edit)' : 'Mode Pantau (Read-Only)';
+            }
+
+            if (!isDriver && window.appState.activeTab === 'add') {
+                window.switchTab('dashboard');
+            }
+            window.renderAll();
+        }
+
+        function startRealtimeSync() {
+            if (unsubTx) unsubTx();
+            if (unsubSettings) unsubSettings();
+
+            const txQuery = query(collection(db, "transactions"), orderBy("date", "desc"));
+            unsubTx = onSnapshot(txQuery, (snap) => {
+                window.appState.transactions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.renderAll();
+            }, (err) => {
+                console.error("Firestore tx error:", err);
+                window.showToast("Gagal menyinkronkan data transaksi. Kode: " + err.code, "error");
+            });
+
+            unsubSettings = onSnapshot(doc(db, "settings", "driver_profile"), (snap) => {
+                if (snap.exists()) {
+                    window.appState.settings = { ...window.appState.settings, ...snap.data() };
+                    window.renderAll();
+                }
+            });
+        }
+
+        window.firebaseAPI = {
+            async addTransaction(tx) {
+                if (window.appState.role !== 'driver') throw new Error("Hanya akun driver yang dapat menambah data.");
+                return addDoc(collection(db, "transactions"), tx);
+            },
+            async deleteTransaction(id) {
+                if (window.appState.role !== 'driver') throw new Error("Hanya akun driver yang dapat menghapus data.");
+                return deleteDoc(doc(db, "transactions", id));
+            },
+            async resetAllTransactions() {
+                if (window.appState.role !== 'driver') throw new Error("Hanya akun driver yang dapat mereset data.");
+                const snap = await getDocs(collection(db, "transactions"));
+                await Promise.all(snap.docs.map(d => deleteDoc(doc(db, "transactions", d.id))));
+            },
+            async saveSettings(settings) {
+                if (window.appState.role !== 'driver') throw new Error("Hanya akun driver yang dapat mengubah pengaturan.");
+                return setDoc(doc(db, "settings", "driver_profile"), settings, { merge: true });
+            }
+        };
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-submit-btn');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Memeriksa akun...</span>';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                errEl.textContent = "Email atau password salah. Pastikan akun sudah dibuat di Firebase Auth.";
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk</span>';
+                lucide.createIcons();
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            if (unsubTx) unsubTx();
+            if (unsubSettings) unsubSettings();
+            await signOut(auth);
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            const loginModal = document.getElementById('login-modal');
+            const errEl = document.getElementById('login-error');
+
+            if (!user) {
+                if (unsubTx) unsubTx();
+                if (unsubSettings) unsubSettings();
+                window.appState.role = null;
+                loginModal.classList.remove('hidden');
+                return;
+            }
+
+            let role = null;
+            if (user.uid === DRIVER_UID) role = 'driver';
+            else if (user.uid === VIEWER_UID) role = 'viewer';
+
+            if (!role) {
+                errEl.textContent = "Akun ini belum terdaftar di DRIVER_UID / VIEWER_UID.";
+                errEl.classList.remove('hidden');
+                signOut(auth);
+                return;
+            }
+
+            loginModal.classList.add('hidden');
+            applyRoleUI(role);
+            startRealtimeSync();
+        });
+    </script>
+<script>
+ ['gesturestart','gesturechange','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+ ['touchstart','touchmove'].forEach(t=>document.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false}));
+</script>
+</body>
+</html>
